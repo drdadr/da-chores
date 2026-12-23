@@ -10,6 +10,12 @@ V-model BDD approach: every stage of the V is written as Gherkin markdown
 
 Full layout and tag convention: [docs/README.md](docs/README.md). Summary:
 
+- Feature files are Markdown with Gherkin (MDG) `.feature.md` documents:
+  `# Feature:` / `## Scenario:` headers, `* Given/When/Then` list steps,
+  backtick-wrapped tags — see [docs/README.md](docs/README.md) and the
+  [Cucumber MDG spec](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md).
+- All Markdown documentation uses semantic line breaks: one sentence per line.
+
 - Stages: `REQ` (`docs/specs/`) → `SYS` (`docs/system-design/`) →
   `ARC` (`docs/architecture/`) → `ADR` (`lib/<app>/<module>/adr/`, the lowest
   whole-file level). The scenarios inside each feature file are the

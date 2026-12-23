@@ -24,6 +24,9 @@ python3 tools/vmodel_lint.py retire REQ-002
 
 Checks performed by `check`:
 
+0. Every `.feature.md` is a Markdown with Gherkin (MDG) document: it has a
+   `# Feature` header and uses backtick-wrapped tags such as `` `@id:REQ-001` ``
+   (see <https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md>) (fail).
 1. Every `.feature.md` has exactly one well-formed, unique `@id:` tag (fail).
 2. Every non-root item has at least one `@upstream:` link to a real ID;
    root specs (`docs/specs/`) use `@upstream:external` (fail).
