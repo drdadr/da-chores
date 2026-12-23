@@ -1,23 +1,22 @@
-@id:REQ-005
-@upstream:external
-Feature: Instance-local modifications as a diff
-  Within an instance I can check off items and add or remove items just for
-  this occasion. The instance stores these as a diff against the snapshot it
-  was created from, so "what is different this time" stays explicit.
+`@id:REQ-005` `@upstream:external`
+# Feature: Visualizing the difference between an instance and its source templates
 
-  Scenario: Check off items within an instance
-    Given an instance with unchecked items
-    When I check off an item
-    Then it is marked done in this instance only
+Within an instance I can check off items and add or remove items just for this occasion.
+The instance view makes these differences visible:
+which items were added, removed, or checked compared to the source templates.
+This visualization is what enables promoting selected items back into a template (see REQ-006).
 
-  Scenario: Add an item that exists only in the instance
-    Given an instance
-    When I add the item "Present for the occasion"
-    Then the item appears in this instance
-    And it is not added to any template
+## Scenario: See which items were added to the instance
+* Given an instance with items added during the occasion
+* When I open the instance view
+* Then the added items are visually marked as instance-specific
 
-  Scenario: Remove an item only from the instance
-    Given an instance containing the item "Nice shirt"
-    When I remove "Nice shirt" from the instance
-    Then the item is gone from this instance
-    And it remains in the source template
+## Scenario: See which items were removed from the instance
+* Given an instance in which an item was removed
+* When I open the instance view
+* Then the removal is visible against the source template
+
+## Scenario: See the check state per instance
+* Given an instance with checked off items
+* When I open the instance view
+* Then the checked items are shown as done in this instance

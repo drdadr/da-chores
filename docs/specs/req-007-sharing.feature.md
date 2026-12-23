@@ -1,19 +1,19 @@
-@id:REQ-007
-@upstream:external
-Feature: Sharing templates and instances with other users
-  Templates and instances are private by default and can be shared with other
-  users, e.g. so a family can pack together.
+`@id:REQ-007` `@upstream:external`
+# Feature: Sharing templates and instances with other users
 
-  Scenario: Share a template with another user
-    Given I own a template
-    When I share it with another user
-    Then that user can view and use the template
+Templates and instances are private by default and can be shared with other users,
+e.g. so a family can pack together.
 
-  Scenario: Share an instance with other users
-    Given I own an instance
-    When I share it with another user
-    Then that user can open the instance and see and edit its items
+## Scenario: Share a template with another user
+* Given I own a template
+* When I share it with another user
+* Then that user can view and use the template
 
-  Scenario: Content is private unless shared
-    Given a template or instance I own
-    Then no other user can see it unless I explicitly share it
+## Scenario: Share an instance with other users
+* Given I own an instance
+* When I share it with another user
+* Then that user can open the instance and see and edit its items
+
+## Scenario: Content is private unless shared
+* Given a template or instance I own
+* Then no other user can see it unless I explicitly share it
