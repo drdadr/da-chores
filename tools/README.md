@@ -35,3 +35,9 @@ Checks performed by `check`:
 The index file `tools/vmodel-index.json` records all issued IDs
 (`used`), retired IDs (`retired`, never reissued), and per-prefix
 counters. It is only modified by `next-id` and `retire`.
+
+## Tests
+
+```bash
+python3 tools/test_vmodel_lint.py
+```
