@@ -30,7 +30,8 @@ def run_cli(argv):
 
 REQ = "@id:REQ-001\n@upstream:external\nFeature: Login\n"
 SYS = "@id:SYS-001\n@upstream:REQ-001\nFeature: Auth system\n"
-TST = "@id:TST-001\n@upstream:SYS-001\nFeature: Login tests\n"
+ADR = "@id:ADR-001\n@upstream:SYS-001\nFeature: Auth detailed design\n"
+ADR_PATH = "lib/chores/scheduler/adr/auth.feature.md"
 
 
 class CheckTestCase(unittest.TestCase):
@@ -39,7 +40,7 @@ class CheckTestCase(unittest.TestCase):
         self.root = Path(self._tmp.name)
         write(self.root, "docs/specs/login.feature.md", REQ)
         write(self.root, "docs/system-design/auth.feature.md", SYS)
-        write(self.root, "test/login_test.feature.md", TST)
+        write(self.root, ADR_PATH, ADR)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -99,20 +100,20 @@ class CheckTestCase(unittest.TestCase):
         self.assertIn("dangling @upstream:REQ-999", out)
 
     def test_missing_downstream_warns_but_passes(self):
-        (self.root / "test/login_test.feature.md").unlink()
+        (self.root / ADR_PATH).unlink()
         code, out = self.check()
         self.assertEqual(code, 0)
         self.assertIn("WARN", out)
         self.assertIn("SYS-001 has no downstream", out)
 
     def test_strict_turns_downstream_warning_into_failure(self):
-        (self.root / "test/login_test.feature.md").unlink()
+        (self.root / ADR_PATH).unlink()
         code, out = self.check("--strict")
         self.assertEqual(code, 1)
 
     def test_lowest_stage_needs_no_downstream(self):
         code, out = self.check()
-        self.assertNotIn("TST-001 has no downstream", out)
+        self.assertNotIn("ADR-001 has no downstream", out)
         self.assertEqual(code, 0)
 
     def test_prefix_location_mismatch_warns(self):
@@ -120,6 +121,14 @@ class CheckTestCase(unittest.TestCase):
               "@id:SYS-002\n@upstream:REQ-001\nFeature: Misplaced\n")
         code, out = self.check()
         self.assertEqual(code, 0)
+        self.assertIn("does not match expected location", out)
+
+    def test_adr_must_live_under_lib_adr(self):
+        write(self.root, "docs/architecture/wrong.feature.md",
+              "@id:ADR-002\n@upstream:SYS-001\nFeature: Wrong place\n")
+        code, out = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("ADR-002", out)
         self.assertIn("does not match expected location", out)
 
 
@@ -142,11 +151,11 @@ class NextIdTestCase(unittest.TestCase):
         self.assertEqual((code, out.strip()), (0, "REQ-001"))
         _, out = self.next_id("REQ")
         self.assertEqual(out.strip(), "REQ-002")
-        _, out = self.next_id("SYS")
-        self.assertEqual(out.strip(), "SYS-001")
+        _, out = self.next_id("ADR")
+        self.assertEqual(out.strip(), "ADR-001")
         index = self.index()
-        self.assertEqual(index["counters"], {"REQ": 2, "SYS": 1})
-        self.assertEqual(index["used"], ["REQ-001", "REQ-002", "SYS-001"])
+        self.assertEqual(index["counters"], {"REQ": 2, "ADR": 1})
+        self.assertEqual(index["used"], ["REQ-001", "REQ-002", "ADR-001"])
 
     def test_skips_ids_already_used_in_feature_files(self):
         write(self.root, "docs/specs/login.feature.md", REQ)
@@ -162,7 +171,7 @@ class NextIdTestCase(unittest.TestCase):
         self.assertIn("REQ-001", self.index()["retired"])
 
     def test_unknown_prefix_rejected(self):
-        code, out = self.next_id("FOO")
+        code, out = self.next_id("TST")
         self.assertEqual(code, 1)
         self.assertIn("unknown prefix", out)
 

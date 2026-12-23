@@ -11,8 +11,10 @@ V-model BDD approach: every stage of the V is written as Gherkin markdown
 Full layout and tag convention: [docs/README.md](docs/README.md). Summary:
 
 - Stages: `REQ` (`docs/specs/`) → `SYS` (`docs/system-design/`) →
-  `ARC` (`docs/architecture/`) → `ADR` (`lib/<app>/<module>/adr/`) →
-  `TST` (`test/`).
+  `ARC` (`docs/architecture/`) → `ADR` (`lib/<app>/<module>/adr/`, the lowest
+  whole-file level). The scenarios inside each feature file are the
+  executable tests; `TST` is reserved for future per-scenario test IDs and
+  is not used for now.
 - Every `.feature.md` carries `@id:<PREFIX>-<NNN>` (unique) and one or more
   `@upstream:<ID>` tags. Root specs use `@upstream:external`.
 - IDs are allocated only via `tools/vmodel_lint.py next-id`; never edit

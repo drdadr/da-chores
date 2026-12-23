@@ -11,9 +11,9 @@ import re
 import sys
 from pathlib import Path
 
-STAGE_ORDER = ["REQ", "SYS", "ARC", "ADR", "TST"]
+STAGE_ORDER = ["REQ", "SYS", "ARC", "ADR"]
 ROOT_STAGE = "REQ"
-LOWEST_STAGE = "TST"
+LOWEST_STAGE = "ADR"
 EXTERNAL = "external"
 
 ID_TAG_RE = re.compile(r"^@id:\s*(\S+)\s*$", re.MULTILINE)
@@ -25,7 +25,6 @@ STAGE_DIRS = {
     "SYS": ("docs/system-design",),
     "ARC": ("docs/architecture",),
     "ADR": ("lib",),  # module ADRs must live in an adr/ subdirectory under lib/
-    "TST": ("test",),
 }
 
 
@@ -100,7 +99,7 @@ def run_checks(root):
                 ok = any(posix.startswith(d + "/") for d in expected)
             if not ok:
                 warnings.append(
-                    f"{rel}: prefix {prefix} does not match expected location {expected[0]}"
+                    f"{rel}: {it['id']} prefix {prefix} does not match expected location {expected[0]}"
                 )
 
         if prefix == ROOT_STAGE:

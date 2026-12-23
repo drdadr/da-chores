@@ -14,7 +14,7 @@ Requires Python 3 (standard library only).
 python3 tools/vmodel_lint.py check
 python3 tools/vmodel_lint.py check --strict
 
-# Allocate the newest unused ID for a stage prefix (REQ, SYS, ARC, ADR, TST).
+# Allocate the newest unused ID for a stage prefix (REQ, SYS, ARC, ADR).
 # Only this command increments tools/vmodel-index.json.
 python3 tools/vmodel_lint.py next-id REQ
 
@@ -28,7 +28,7 @@ Checks performed by `check`:
 2. Every non-root item has at least one `@upstream:` link to a real ID;
    root specs (`docs/specs/`) use `@upstream:external` (fail).
    Dangling upstream references are failures.
-3. Every item except the lowest stage (`TST`) has at least one downstream
+3. Every item except the lowest stage (`ADR`) has at least one downstream
    item linking to it (warn only).
 4. Prefix matches the expected directory for the stage (warn only).
 
