@@ -1,6 +1,6 @@
 # Documentation layout (V-model)
 
-Every stage of the V-model pyramid is written as Gherkin markdown (`.feature` files).
+Every stage of the V-model pyramid is written as Gherkin markdown (`.feature.md` files).
 
 | V-model stage | Location | Content |
 |---|---|---|
@@ -14,7 +14,7 @@ Every stage of the V-model pyramid is written as Gherkin markdown (`.feature` fi
 
 ## Traceability tags
 
-Every `.feature` file must carry two tags so the V-model can be traced top to bottom:
+Every `.feature.md` file must carry two tags so the V-model can be traced top to bottom:
 
 - `@id:<PREFIX>-<NNN>` — unique identifier of the file, where `<PREFIX>` is the stage:
   `REQ` (docs/specs), `SYS` (docs/system-design), `ARC` (docs/architecture),
