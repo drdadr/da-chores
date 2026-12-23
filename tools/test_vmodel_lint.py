@@ -28,9 +28,9 @@ def run_cli(argv):
     return code, buf.getvalue()
 
 
-REQ = "@id:REQ-001\n@upstream:external\nFeature: Login\n"
-SYS = "@id:SYS-001\n@upstream:REQ-001\nFeature: Auth system\n"
-ADR = "@id:ADR-001\n@upstream:SYS-001\nFeature: Auth detailed design\n"
+REQ = "`@id:REQ-001` `@upstream:external`\n# Feature: Login\n"
+SYS = "`@id:SYS-001` `@upstream:REQ-001`\n# Feature: Auth system\n"
+ADR = "`@id:ADR-001` `@upstream:SYS-001`\n# Feature: Auth detailed design\n"
 ADR_PATH = "lib/chores/scheduler/adr/auth.feature.md"
 
 
@@ -60,41 +60,41 @@ class CheckTestCase(unittest.TestCase):
         self.assertIn("duplicate @id REQ-001", out)
 
     def test_missing_id_fails(self):
-        write(self.root, "docs/specs/noid.feature.md", "@upstream:external\nFeature: No id\n")
+        write(self.root, "docs/specs/noid.feature.md", "`@upstream:external`\n# Feature: No id\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("missing @id", out)
 
     def test_malformed_id_fails(self):
         write(self.root, "docs/specs/bad.feature.md",
-              "@id:req1\n@upstream:external\nFeature: Bad\n")
+              "`@id:req1` `@upstream:external`\n# Feature: Bad\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("does not match PREFIX-NNN", out)
 
     def test_missing_upstream_on_lower_item_fails(self):
         write(self.root, "docs/system-design/orphan.feature.md",
-              "@id:SYS-002\nFeature: No upstream\n")
+              "`@id:SYS-002`\n# Feature: No upstream\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("SYS-002 has no @upstream link", out)
 
     def test_root_spec_requires_external(self):
-        write(self.root, "docs/specs/root2.feature.md", "@id:REQ-002\nFeature: Root\n")
+        write(self.root, "docs/specs/root2.feature.md", "`@id:REQ-002`\n# Feature: Root\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("missing @upstream:external", out)
 
     def test_non_root_with_only_external_fails(self):
         write(self.root, "docs/system-design/ext.feature.md",
-              "@id:SYS-002\n@upstream:external\nFeature: Ext only\n")
+              "`@id:SYS-002` `@upstream:external`\n# Feature: Ext only\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("only links @upstream:external", out)
 
     def test_dangling_upstream_fails(self):
         write(self.root, "docs/system-design/dangling.feature.md",
-              "@id:SYS-002\n@upstream:REQ-999\nFeature: Dangling\n")
+              "`@id:SYS-002` `@upstream:REQ-999`\n# Feature: Dangling\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("dangling @upstream:REQ-999", out)
@@ -118,18 +118,34 @@ class CheckTestCase(unittest.TestCase):
 
     def test_prefix_location_mismatch_warns(self):
         write(self.root, "docs/specs/misplaced.feature.md",
-              "@id:SYS-002\n@upstream:REQ-001\nFeature: Misplaced\n")
+              "`@id:SYS-002` `@upstream:REQ-001`\n# Feature: Misplaced\n")
         code, out = self.check()
         self.assertEqual(code, 0)
         self.assertIn("does not match expected location", out)
 
     def test_adr_must_live_under_lib_adr(self):
         write(self.root, "docs/architecture/wrong.feature.md",
-              "@id:ADR-002\n@upstream:SYS-001\nFeature: Wrong place\n")
+              "`@id:ADR-002` `@upstream:SYS-001`\n# Feature: Wrong place\n")
         code, out = self.check()
         self.assertEqual(code, 0)
         self.assertIn("ADR-002", out)
         self.assertIn("does not match expected location", out)
+
+    def test_missing_feature_header_fails(self):
+        write(self.root, "docs/specs/prose.feature.md",
+              "`@id:REQ-002` `@upstream:external`\nJust prose, no gherkin header.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("missing `# Feature` header", out)
+
+    def test_mdg_steps_and_scenario_headers_accepted(self):
+        write(self.root, "docs/specs/mdg.feature.md",
+              "`@id:REQ-002` `@upstream:external`\n# Feature: MDG file\n"
+              "Some description.\n\n## Scenario: doing a thing\n"
+              "* Given a thing\n* When I do it\n* Then it is done\n")
+        code, out = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("OK", out)
 
 
 class NextIdTestCase(unittest.TestCase):

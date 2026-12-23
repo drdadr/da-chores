@@ -18,6 +18,9 @@ EXTERNAL = "external"
 
 ID_TAG_RE = re.compile(r"^@id:\s*(\S+)\s*$", re.MULTILINE)
 UPSTREAM_TAG_RE = re.compile(r"^@upstream:\s*(\S+)\s*$", re.MULTILINE)
+# Markdown with Gherkin (MDG) wraps tags in single backticks: `@id:REQ-001`
+BACKTICK_TAG_RE = re.compile(r"`(@id:[^\s`]+|@upstream:[^\s`]+)`")
+FEATURE_HEADER_RE = re.compile(r"^#\s+Feature\b", re.MULTILINE)
 ID_FORMAT_RE = re.compile(r"^[A-Z]+-\d{3,}$")
 
 STAGE_DIRS = {
@@ -42,18 +45,27 @@ def find_feature_files(root):
 
 def parse_feature_file(path):
     text = path.read_text(encoding="utf-8")
-    return ID_TAG_RE.findall(text), UPSTREAM_TAG_RE.findall(text)
+    ids = ID_TAG_RE.findall(text)
+    upstreams = UPSTREAM_TAG_RE.findall(text)
+    for tag in BACKTICK_TAG_RE.findall(text):
+        tag = tag.replace(" ", "")
+        if tag.startswith("@id:"):
+            ids.append(tag[len("@id:"):])
+        elif tag.startswith("@upstream:"):
+            upstreams.append(tag[len("@upstream:"):])
+    return ids, upstreams, bool(FEATURE_HEADER_RE.search(text))
 
 
 def load_items(root):
     items = []
     for path in find_feature_files(root):
-        ids, upstreams = parse_feature_file(path)
+        ids, upstreams, has_feature_header = parse_feature_file(path)
         items.append({
             "path": path,
             "ids": ids,
             "id": ids[0] if ids else None,
             "upstreams": upstreams,
+            "has_feature_header": has_feature_header,
         })
     return items
 
@@ -74,6 +86,8 @@ def run_checks(root):
         if not it["ids"]:
             errors.append(f"{rel}: missing @id tag")
             continue
+        if not it["has_feature_header"]:
+            errors.append(f"{rel}: missing `# Feature` header (Markdown with Gherkin format)")
         if len(it["ids"]) > 1:
             errors.append(f"{rel}: multiple @id tags: {', '.join(it['ids'])}")
         item_id = it["id"]
