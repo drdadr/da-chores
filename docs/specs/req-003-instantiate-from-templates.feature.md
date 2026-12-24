@@ -10,6 +10,11 @@ Templates themselves never reference other templates.
 * When I instantiate a chore from "Packing list"
 * Then the instance contains the template's items
 
+## Scenario: Name the instance at creation
+* Given I have a template "Packing list"
+* When I instantiate a chore from "Packing list" and name it "Vacation Summer 2026"
+* Then the instance is called "Vacation Summer 2026"
+
 ## Scenario: Create an instance from multiple templates
 * Given I have templates "General travel" and "Ski specifics"
 * When I instantiate a chore selecting both "General travel" and "Ski specifics"

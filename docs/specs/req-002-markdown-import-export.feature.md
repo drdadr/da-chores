@@ -3,7 +3,8 @@
 
 Templates are exchanged with the outside world as GitHub Flavored Markdown (GFM) files.
 GFM is the interchange flavor:
-checklist entries are GFM task list items of the form `- [ ] Item` or `- [x] Item`.
+checklist entries are GFM task list items of the form `- [ ] Item`.
+Templates are always unchecked, so the checked state is not part of the template interchange format.
 This covers onboarding from existing markdown lists and offboarding without lock-in.
 Export and import of instances is out of scope for now.
 
