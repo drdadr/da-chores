@@ -17,7 +17,6 @@ e.g. so a family can pack together.
 ## Scenario: Sharing grants edit access by default
 * Given I share a template or an instance with another user
 * Then that user can edit it without any further action from me
-* And read-only or use-only permissions may be introduced later
 
 ## Scenario: Content is private unless shared
 * Given a template or instance I own
